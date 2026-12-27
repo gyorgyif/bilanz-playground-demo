@@ -4,6 +4,8 @@ Liquiditätsplanung für Freiberufler mit unregelmäßigem Einkommen: ein Kalend
 
 Wünsche und offene Zahlungen werden per Drag and Drop auf einen Tag gezogen, der Kontostand rechnet sofort neu. Erst ausprobieren, dann speichern.
 
+**[Live-Demo ausprobieren](https://bilanz-playground-demo.vercel.app)** (ohne Anmeldung, am besten am Computer)
+
 ![Kalender mit aufgeklapptem Playground, ein Wunsch ist vorläufig eingeplant](docs/playground.png)
 
 Die Idee kommt aus eigenem Bedarf: Ich bin freiberufliche Musikerin. Honorare kommen oft erst Wochen nach dem Konzert, Miete und Raten jeden Monat. Ein Haushaltsbuch zeigt, was war. Ich wollte wissen, was passiert, wenn ich im März ein Instrument kaufe.
