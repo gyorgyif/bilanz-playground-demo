@@ -17,6 +17,9 @@ export default defineConfig({
 			adapter: adapter()
 		})
 	],
+	// Das Drag-and-drop-Paket nutzt Ordner-Importe, die Node auf dem Server nicht auflöst.
+	// Darum wird es beim Bauen mit eingepackt statt erst zur Laufzeit geladen.
+	ssr: { noExternal: [/^@atlaskit\//] },
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
