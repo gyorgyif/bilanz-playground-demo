@@ -1,0 +1,110 @@
+// Bilanz-Playground – Datenbankschema
+// Anzeigen: Inhalt auf dbdiagram.io einfuegen
+
+Enum frequency {
+  monthly
+  biweekly
+}
+
+Enum one_off_kind {
+  fixed [note: 'Fixposten']
+  travel [note: 'Reisekosten (Fahrt, Hotel), eigene Spalte']
+}
+
+Enum debt_kind {
+  one_off [note: 'einmalig, per Drag and Drop auf einen Tag']
+  installments [note: 'Ratenzahlung, Raten werden beim Rechnen erzeugt']
+}
+
+Enum expense_kind {
+  food [note: 'Essen, Tagesbudget']
+  misc [note: 'Sonstiges, ohne Budget']
+}
+
+Table plans {
+  id bigint [pk, increment]
+  user_id bigint [note: 'spaeter fuer Nutzerkonten']
+  name text [not null]
+  start_date date [not null]
+  end_date date [not null]
+  start_balance_cents bigint [not null, note: 'echter Kontostand am Startdatum']
+  daily_food_budget_cents bigint [not null, default: 2500]
+  created_at timestamp [not null, default: `now()`]
+}
+
+Table recurring_items {
+  id bigint [pk, increment]
+  plan_id bigint [not null]
+  title text [not null]
+  amount_cents bigint [not null, note: 'negativ = Ausgabe, positiv = Einnahme']
+  frequency frequency [not null]
+  start_date date [not null, note: 'erster Termin, ab dem gezaehlt wird']
+  end_date date
+  category text
+}
+
+Table one_off_items {
+  id bigint [pk, increment]
+  plan_id bigint [not null]
+  title text [not null]
+  amount_cents bigint [not null, note: 'negativ = Ausgabe, positiv = Einnahme']
+  date date [not null]
+  category text [note: 'z.B. beruflich']
+  kind one_off_kind [not null, default: 'fixed']
+}
+
+Table wishes {
+  id bigint [pk, increment]
+  plan_id bigint [not null]
+  title text [not null]
+  amount_cents bigint [not null, note: 'Preis, positiv']
+  date date [note: 'leer = liegt rechts im Playground']
+  color text [not null, note: 'Farbname aus src/lib/wishColors.ts, Bedeutung frei wählbar']
+  urgency smallint [not null, note: '1 bis 3, 3 = dringend (dunkelste Nuance)']
+}
+
+Table debts {
+  id bigint [pk, increment]
+  plan_id bigint [not null]
+  name text [not null]
+  original_amount_cents bigint [not null, note: 'urspruenglicher Betrag, bleibt sichtbar']
+  kind debt_kind [not null, default: 'one_off', note: 'one_off = einmalig, auf einen Tag ziehen, installments = Ratenzahlung']
+  monthly_rate_cents bigint [note: 'nur bei Ratenzahlung; leer = noch kein Ratenplan']
+  first_rate_date date [note: 'Datum der ersten Rate, danach monatlich bis abbezahlt']
+  color text [not null, default: 'blau', note: 'Farbname aus src/lib/wishColors.ts, Bedeutung frei wählbar']
+  date date [note: 'nur einmalig: Tag, auf den die Schuld gezogen wurde (ganzer Betrag); leer = im Playground']
+}
+
+Table food_budget_overrides {
+  id bigint [pk, increment]
+  plan_id bigint [not null]
+  date date [not null]
+  amount_cents bigint [not null]
+  indexes {
+    (plan_id, date) [unique]
+  }
+}
+
+Table expenses {
+  id bigint [pk, increment]
+  user_id bigint [note: 'Realitaet, gehoert keiner Planversion']
+  kind expense_kind [not null]
+  date date [not null]
+  amount_cents bigint [not null, note: 'positiv']
+  avoidable_cents bigint [not null, default: 0, note: 'davon vermeidbar, 0 bis amount_cents']
+  note text [note: 'z.B. Sushi, Strumpfhose']
+}
+
+Table balance_checks {
+  id bigint [pk, increment]
+  user_id bigint [note: 'Realitaet, gehoert keiner Planversion']
+  date date [not null]
+  balance_cents bigint [not null, note: 'echter Kontostand an diesem Tag']
+  note text
+}
+
+Ref: recurring_items.plan_id > plans.id
+Ref: one_off_items.plan_id > plans.id
+Ref: wishes.plan_id > plans.id
+Ref: debts.plan_id > plans.id
+Ref: food_budget_overrides.plan_id > plans.id
